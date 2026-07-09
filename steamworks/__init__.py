@@ -67,9 +67,12 @@ class STEAMWORKS(object):
             raise UnsupportedPlatformException(f'"{platform}" is not being supported')
 
         library_file_name = ''
+        lib_dir = os.environ.get('STEAMWORKS_LIB_DIR')
         if platform in ['linux', 'linux2']:
             library_file_name = 'SteamworksPy.so'
-            if os.path.isfile(os.path.join(os.getcwd(), 'libsteam_api.so')):
+            if lib_dir and os.path.isfile(os.path.join(lib_dir, 'libsteam_api.so')):
+                cdll.LoadLibrary(os.path.join(lib_dir, 'libsteam_api.so'))
+            elif os.path.isfile(os.path.join(os.getcwd(), 'libsteam_api.so')):
                 cdll.LoadLibrary(os.path.join(os.getcwd(), 'libsteam_api.so')) #if i do this then linux works
             elif os.path.isfile(os.path.join(os.path.dirname(__file__), 'libsteam_api.so')):
                 cdll.LoadLibrary(os.path.join(os.path.dirname(__file__), 'libsteam_api.so'))
@@ -80,7 +83,9 @@ class STEAMWORKS(object):
 
         elif platform == 'darwin':
             library_file_name = 'SteamworksPy.dylib'
-            if os.path.isfile(os.path.join(os.getcwd(), 'libsteam_api.dylib')):
+            if lib_dir and os.path.isfile(os.path.join(lib_dir, 'libsteam_api.dylib')):
+                cdll.LoadLibrary(os.path.join(lib_dir, 'libsteam_api.dylib'))
+            elif os.path.isfile(os.path.join(os.getcwd(), 'libsteam_api.dylib')):
                 cdll.LoadLibrary(os.path.join(os.getcwd(), 'libsteam_api.dylib'))
             elif os.path.isfile(os.path.join(os.path.dirname(__file__), 'libsteam_api.dylib')):
                 cdll.LoadLibrary(os.path.join(os.path.dirname(__file__), 'libsteam_api.dylib'))
@@ -106,7 +111,9 @@ class STEAMWORKS(object):
                     pass
 
             # Explicitly preload steam_api(64).dll to avoid Windows resolution errors
-            if os.path.isfile(os.path.join(os.getcwd(), steam_api_name)):
+            if lib_dir and os.path.isfile(os.path.join(lib_dir, steam_api_name)):
+                cdll.LoadLibrary(os.path.join(lib_dir, steam_api_name))
+            elif os.path.isfile(os.path.join(os.getcwd(), steam_api_name)):
                 cdll.LoadLibrary(os.path.join(os.getcwd(), steam_api_name))
             elif os.path.isfile(os.path.join(os.path.dirname(__file__), steam_api_name)):
                 cdll.LoadLibrary(os.path.join(os.path.dirname(__file__), steam_api_name))
@@ -117,7 +124,9 @@ class STEAMWORKS(object):
             # This case is theoretically unreachable
             raise UnsupportedPlatformException(f'"{platform}" is not being supported')
 
-        if os.path.isfile(os.path.join(os.getcwd(), library_file_name)):
+        if lib_dir and os.path.isfile(os.path.join(lib_dir, library_file_name)):
+            library_path = os.path.join(lib_dir, library_file_name)
+        elif os.path.isfile(os.path.join(os.getcwd(), library_file_name)):
             library_path = os.path.join(os.getcwd(), library_file_name)
         elif os.path.isfile(os.path.join(os.path.dirname(__file__), library_file_name)):
             library_path = os.path.join(os.path.dirname(__file__), library_file_name)
