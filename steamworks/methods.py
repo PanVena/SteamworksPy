@@ -168,10 +168,11 @@ STEAMWORKS_METHODS = {
         'restype': c_uint64
     },
     'GetDigitalActionHandle': {
-        'restype': c_uint64
+        'restype': c_uint64,
+        'argtypes': [c_char_p]
     },
     'GetDigitalActionData': {
-        'restype': InputDigitalActionData_t,
+        'restype': c_uint16,
         'argtypes': [c_uint64, c_uint64]
     },
     'GetGamepadIndexForController': {
@@ -268,43 +269,53 @@ STEAMWORKS_METHODS = {
         'argtypes': [c_char_p]
     },
     'GetAchievement': {
-        'restype': bool
+        'restype': bool,
+        'argtypes': [c_char_p]
     },
     'GetNumAchievements': {
         'restype': int
     },
     'GetAchievementName': {
-        'restype': c_char_p
+        'restype': c_char_p,
+        'argtypes': [c_int]
     },
     'GetAchievementDisplayAttribute': {
-        'restype': c_char_p
+        'restype': c_char_p,
+        'argtypes': [c_char_p, c_char_p]
     },
     'GetStatInt': {
-        'restype': int
+        'restype': int,
+        'argtypes': [c_char_p]
     },
     'GetStatFloat': {
-        'restype': c_float
+        'restype': c_float,
+        'argtypes': [c_char_p]
     },
     'ResetAllStats': {
-        'restype': bool
+        'restype': bool,
+        'argtypes': [c_bool]
     },
     'RequestCurrentStats': {
         'restype': bool
     },
     'SetAchievement': {
-        'restype': bool
+        'restype': bool,
+        'argtypes': [c_char_p]
     },
     'SetStatInt': {
-        'restype': bool
+        'restype': bool,
+        'argtypes': [c_char_p, c_int]
     },
     'SetStatFloat': {
-        'restype': bool
+        'restype': bool,
+        'argtypes': [c_char_p, c_float]
     },
     'StoreStats': {
         'restype': bool
     },
     'ClearAchievement': {
-        'restype': bool
+        'restype': bool,
+        'argtypes': [c_char_p]
     },
     'Leaderboard_FindLeaderboard': {
         'restype': bool,
@@ -503,58 +514,6 @@ STEAMWORKS_METHODS = {
     'Workshop_DownloadItem': {
         'restype': c_bool,
         'argtypes': [c_uint64, c_bool]
-    },
-    'Workshop_SetAddDependencyResultCallback': {
-        'restype': None,
-        'argtypes': [MAKE_CALLBACK(None, structs.AddUGCDependencyResult_t)]
-    },
-    'Workshop_AddDependency': {
-        'restype': None,
-        'argtypes': [c_uint64, c_uint64]
-    },
-    'Workshop_SetRemoveDependencyResultCallback': {
-        'restype': None,
-        'argtypes': [MAKE_CALLBACK(None, structs.RemoveUGCDependencyResult_t)]
-    },
-    'Workshop_RemoveDependency': {
-        'restype': None,
-        'argtypes': [c_uint64, c_uint64]
-    },
-    'Workshop_SetAddAppDependencyResultCallback': {
-        'restype': None,
-        'argtypes': [MAKE_CALLBACK(None, structs.AddAppDependencyResult_t)]
-    },
-    'Workshop_AddAppDependency': {
-        'restype': None,
-        'argtypes': [c_uint64, c_uint32]
-    },
-    'Workshop_SetRemoveAppDependencyResultCallback': {
-        'restype': None,
-        'argtypes': [MAKE_CALLBACK(None, structs.RemoveAppDependencyResult_t)]
-    },
-    'Workshop_RemoveAppDependency': {
-        'restype': None,
-        'argtypes': [c_uint64, c_uint32]
-    },
-    'Workshop_AddItemKeyValueTag': {
-        'restype': bool,
-        'argtypes': [c_uint64, c_char_p, c_char_p]
-    },
-    'Workshop_RemoveItemKeyValueTags': {
-        'restype': bool,
-        'argtypes': [c_uint64, c_char_p]
-    },
-    'Workshop_RemoveAllItemKeyValueTags': {
-        'restype': bool,
-        'argtypes': [c_uint64]
-    },
-    'Workshop_AddContentDescriptor': {
-        'restype': bool,
-        'argtypes': [c_uint64, c_int32]
-    },
-    'Workshop_RemoveContentDescriptor': {
-        'restype': bool,
-        'argtypes': [c_uint64, c_int32]
     },
     'MicroTxn_SetAuthorizationResponseCallback': {
         'restype': None,

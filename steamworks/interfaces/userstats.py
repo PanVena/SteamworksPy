@@ -23,7 +23,7 @@ class SteamUserStats(object):
         :param name: str
         :return: bool
         """
-        return self.steam.GetAchievement(name)
+        return self.steam.GetAchievement(name.encode('utf-8'))
 
 
     def GetNumAchievements(self) -> int:
@@ -40,7 +40,8 @@ class SteamUserStats(object):
         :param index: int
         :return: str
         """
-        return self.steam.GetAchievementName(index)
+        result = self.steam.GetAchievementName(index)
+        return result.decode('utf-8') if isinstance(result, bytes) else result
 
 
     def GetAchievementDisplayAttribute(self, name: str, key: str) -> str:
@@ -50,7 +51,8 @@ class SteamUserStats(object):
         :param key: str
         :return: str
         """
-        return self.steam.GetAchievementDisplayAttribute(name, key)
+        result = self.steam.GetAchievementDisplayAttribute(name.encode('utf-8'), key.encode('utf-8'))
+        return result.decode('utf-8') if isinstance(result, bytes) else result
 
 
     def GetStatFloat(self, name: str) -> float:
@@ -59,7 +61,7 @@ class SteamUserStats(object):
         :param name: str
         :return: float
         """
-        return self.steam.GetStatFloat(name)
+        return self.steam.GetStatFloat(name.encode('utf-8'))
 
 
     def GetStatInt(self, name: str) -> float:
@@ -68,7 +70,7 @@ class SteamUserStats(object):
         :param name: str
         :return: float
         """
-        return self.steam.GetStatInt(name)
+        return self.steam.GetStatInt(name.encode('utf-8'))
 
 
     def ResetAllStats(self, achievements: bool) -> bool:
@@ -94,7 +96,7 @@ class SteamUserStats(object):
         :param name: str
         :return: bool
         """
-        return self.steam.SetAchievement(name)
+        return self.steam.SetAchievement(name.encode('utf-8'))
 
 
     def SetStat(self, name: str, value: object) -> bool:
@@ -104,11 +106,12 @@ class SteamUserStats(object):
         :param value: float, int
         :return:
         """
+        encoded = name.encode('utf-8')
         if isinstance(value, float):
-            return self.steam.SetStatFloat(name, value)
+            return self.steam.SetStatFloat(encoded, value)
 
         elif isinstance(value, int):
-            return self.steam.SetStatInt(name, value)
+            return self.steam.SetStatInt(encoded, value)
 
         else:
             raise UnsupportedSteamStatValue("SetStat value can be only int or float")
@@ -128,7 +131,7 @@ class SteamUserStats(object):
         :param name: str
         :return: bool
         """
-        return self.steam.ClearAchievement(name)
+        return self.steam.ClearAchievement(name.encode('utf-8'))
 
 
     def SetFindLeaderboardResultCallback(self, callback: object) -> bool:

@@ -29,8 +29,8 @@ from steamworks.interfaces.users        import SteamUsers
 from steamworks.interfaces.userstats    import SteamUserStats
 from steamworks.interfaces.utils        import SteamUtils
 from steamworks.interfaces.workshop     import SteamWorkshop
-from steamworks.interfaces.microtxn     import SteamMicroTxn
-from steamworks.interfaces.input        import SteamInput
+# from steamworks.interfaces.microtxn     import SteamMicroTxn
+# from steamworks.interfaces.input        import SteamInput
 
 is_nuitka = '__compiled__' in globals()
 
@@ -80,9 +80,38 @@ class STEAMWORKS(object):
 
         elif platform == 'darwin':
             library_file_name = 'SteamworksPy.dylib'
+            if os.path.isfile(os.path.join(os.getcwd(), 'libsteam_api.dylib')):
+                cdll.LoadLibrary(os.path.join(os.getcwd(), 'libsteam_api.dylib'))
+            elif os.path.isfile(os.path.join(os.path.dirname(__file__), 'libsteam_api.dylib')):
+                cdll.LoadLibrary(os.path.join(os.path.dirname(__file__), 'libsteam_api.dylib'))
+            elif is_nuitka and os.path.isfile(os.path.join(os.path.split(os.path.split(__file__)[0])[0], 'libsteam_api.dylib')):
+                cdll.LoadLibrary(os.path.join(os.path.split(os.path.split(__file__)[0])[0], 'libsteam_api.dylib'))
+            else:
+                raise MissingSteamworksLibraryException(f'Missing library "libsteam_api.dylib"')
 
         elif platform == 'win32':
             library_file_name = 'SteamworksPy.dll' if STEAMWORKS._arch == Arch.x86 else 'SteamworksPy64.dll'
+            steam_api_name = 'steam_api.dll' if STEAMWORKS._arch == Arch.x86 else 'steam_api64.dll'
+
+            # Use os.add_dll_directory on Python 3.8+ to allow finding dependencies
+            if sys.version_info >= (3, 8):
+                try:
+                    if os.path.isfile(os.path.join(os.getcwd(), library_file_name)):
+                        os.add_dll_directory(os.getcwd())
+                    elif os.path.isfile(os.path.join(os.path.dirname(__file__), library_file_name)):
+                        os.add_dll_directory(os.path.dirname(__file__))
+                    elif is_nuitka and os.path.isfile(os.path.join(os.path.split(os.path.split(__file__)[0])[0], library_file_name)):
+                        os.add_dll_directory(os.path.split(os.path.split(__file__)[0])[0])
+                except Exception:
+                    pass
+
+            # Explicitly preload steam_api(64).dll to avoid Windows resolution errors
+            if os.path.isfile(os.path.join(os.getcwd(), steam_api_name)):
+                cdll.LoadLibrary(os.path.join(os.getcwd(), steam_api_name))
+            elif os.path.isfile(os.path.join(os.path.dirname(__file__), steam_api_name)):
+                cdll.LoadLibrary(os.path.join(os.path.dirname(__file__), steam_api_name))
+            elif is_nuitka and os.path.isfile(os.path.join(os.path.split(os.path.split(__file__)[0])[0], steam_api_name)):
+                cdll.LoadLibrary(os.path.join(os.path.split(os.path.split(__file__)[0])[0], steam_api_name))
 
         else:
             # This case is theoretically unreachable
@@ -99,13 +128,19 @@ class STEAMWORKS(object):
 
         if is_nuitka and os.path.isfile(os.path.join(os.path.split(os.path.split(__file__)[0])[0], 'steam_appid.txt')):
             app_id_file = os.path.join(os.path.split(os.path.split(__file__)[0])[0], 'steam_appid.txt')
+        elif getattr(sys, 'frozen', False):
+            app_id_file = os.path.join(sys._MEIPASS, 'steam_appid.txt')
         else:
             app_id_file = os.path.join(os.getcwd(), 'steam_appid.txt')
-        if not os.path.isfile(app_id_file):
-            raise FileNotFoundError(f'steam_appid.txt missing from {os.getcwd()}')
 
-        with open(app_id_file, 'r') as f:
-            self.app_id	= int(f.read())
+        if not os.path.isfile(app_id_file):
+            if 'STEAM_APP_ID' in os.environ:
+                self.app_id = int(os.environ['STEAM_APP_ID'])
+            else:
+                raise FileNotFoundError(f'steam_appid.txt missing from {os.getcwd()} and sys._MEIPASS')
+        else:
+            with open(app_id_file, 'r') as f:
+                self.app_id = int(f.read())
 
         self._cdll 		= CDLL(library_path) # Throw native exception in case of error
         self._loaded 	= True
@@ -150,8 +185,8 @@ class STEAMWORKS(object):
         self.UserStats      = SteamUserStats(self)
         self.Utils          = SteamUtils(self)
         self.Workshop       = SteamWorkshop(self)
-        self.MicroTxn       = SteamMicroTxn(self)
-        self.Input          = SteamInput(self)
+        # self.MicroTxn       = SteamMicroTxn(self)
+        # self.Input          = SteamInput(self)
 
 
     def initialize(self) -> bool:
