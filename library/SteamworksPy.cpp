@@ -13,14 +13,15 @@
 #include "TargetConditionals.h"
 #define SW_PY extern "C" __attribute__ ((visibility("default")))
 #elif defined( __linux__ )
-#include <cstdint>
 #include "sdk/steam/steam_api.h"
 #define SW_PY extern "C" __attribute__ ((visibility("default")))
 #else
 #error "Unsupported platform"
 #endif
 
-#include <iostream>
+#include <algorithm>
+#include <cstdio>
+#include <cstdint>
 #include <string>
 
 //-----------------------------------------------
@@ -406,7 +407,7 @@ static MicroTxn microtxn;
 /////////////////////////////////////////////////
 //
 // Checks if your executable was launched through Steam and relaunches it through Steam if it wasn't.
-SW_PY bool RestartAppIfNecessary(int value) {
+SW_PY bool RestartAppIfNecessary(uint32 value) {
     return SteamAPI_RestartAppIfNecessary((AppId_t) value);
 }
 
@@ -430,7 +431,7 @@ SW_PY int SteamInit() {
         status = ERR_NO_CLIENT;
     }
         // The user is not logged into Steam or there is no active connection to Steam
-    else if (!SteamUser()->BLoggedOn()) {
+    else if (!SteamUser() || !SteamUser()->BLoggedOn()) {
         status = ERR_NO_CONNECTION;
     }
     // Steam is connected and active, so load the stats and achievements
@@ -1127,12 +1128,8 @@ SW_PY const char *GetUserDataFolder() {
     if (SteamUser() == NULL) {
         return "";
     }
-    const int bufferSize = 256;
-    char *buffer = new char[bufferSize];
-    SteamUser()->GetUserDataFolder((char *) buffer, bufferSize);
-    char *data_path = buffer;
-    delete[] buffer;
-    return data_path;
+    static thread_local char buffer[4096];
+    return SteamUser()->GetUserDataFolder(buffer, sizeof(buffer)) ? buffer : "";
 }
 
 // Trading Card badges data access, if you only have one set of cards, the series will be 1.
@@ -1159,19 +1156,16 @@ SW_PY int GetAuthSessionTicket(char* buffer) {
 /////////////////////////////////////////////////
 //
 SW_PY bool ClearAchievement(const char *name) {
-    if (SteamUser() == NULL) {
+    if (!SteamUser() || !SteamUserStats()) {
         return false;
     }
     return SteamUserStats()->ClearAchievement(name);
 }
 
 SW_PY bool GetAchievement(const char *name) {
-    if (SteamUser() == NULL) {
-        return "";
-    }
+    ISteamUserStats *stats = SteamUserStats();
     bool achieved = false;
-    SteamUserStats()->GetAchievement(name, &achieved);
-    return achieved;
+    return name && SteamUser() && stats && stats->GetAchievement(name, &achieved) && achieved;
 }
 
 SW_PY int GetNumAchievements(){
@@ -1222,7 +1216,7 @@ SW_PY bool RequestCurrentStats() {
 }
 
 SW_PY bool SetAchievement(const char *name) {
-    if (SteamUser() == NULL) {
+    if (!SteamUser() || !SteamUserStats()) {
         return false;
     }
     return SteamUserStats()->SetAchievement(name);
@@ -1243,7 +1237,7 @@ SW_PY bool SetStatInt(const char *name, int32 value) {
 }
 
 SW_PY bool StoreStats() {
-    if (SteamUser() == NULL) {
+    if (!SteamUser() || !SteamUserStats()) {
         return false;
     }
     return SteamUserStats()->StoreStats();

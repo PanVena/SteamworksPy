@@ -65,7 +65,10 @@ class SteamFriends(object):
         :param serverValue: str
         :return: None
         """
-        self.steam.SetGameInfo(server_key, server_value)
+        self.steam.SetGameInfo(
+            server_key.encode("utf-8") if isinstance(server_key, str) else server_key,
+            server_value.encode("utf-8") if isinstance(server_value, str) else server_value,
+        )
 
 
     def ClearGameInfo(self) -> None:
@@ -111,7 +114,7 @@ class SteamFriends(object):
         :param steam_id: int steam64
         :return: None
         """
-        self.steam.ActivateGameOverlayToWebPage(dialog.encode(), steam_id)
+        self.steam.ActivateGameOverlayToUser(dialog.encode(), steam_id)
 
 
     def ActivateGameOverlayToWebPage(self, url: str) -> None:

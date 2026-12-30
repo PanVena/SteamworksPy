@@ -34,7 +34,18 @@ from steamworks.interfaces.workshop     import SteamWorkshop
 
 is_nuitka = '__compiled__' in globals()
 
-os.environ['LD_LIBRARY_PATH'] = os.getcwd()
+def _user_data_folder(api):
+    user = api.SteamAPI_SteamUser_v023
+    user.argtypes = []
+    user.restype = c_void_p
+    folder = api.SteamAPI_ISteamUser_GetUserDataFolder
+    folder.argtypes = [c_void_p, POINTER(c_char), c_int]
+    folder.restype = c_bool
+    handle = user()
+    buffer = create_string_buffer(4096)
+    if handle and folder(handle, buffer, sizeof(buffer)):
+        return buffer.value
+    return b""
 
 
 class STEAMWORKS(object):
@@ -142,7 +153,9 @@ class STEAMWORKS(object):
         else:
             app_id_file = os.path.join(os.getcwd(), 'steam_appid.txt')
 
-        if not os.path.isfile(app_id_file):
+        if os.environ.get('SteamAppId'):
+            self.app_id = int(os.environ['SteamAppId'])
+        elif not os.path.isfile(app_id_file):
             if 'STEAM_APP_ID' in os.environ:
                 self.app_id = int(os.environ['STEAM_APP_ID'])
             else:
@@ -177,6 +190,10 @@ class STEAMWORKS(object):
 
             setattr(self, method_name, f)
 
+        if sys.platform == "win32":
+            library = "steam_api64.dll" if self._arch != Arch.x86 else "steam_api.dll"
+            directory = os.environ.get("STEAMWORKS_LIB_DIR", "")
+            self.GetUserDataFolder = lambda: _user_data_folder(CDLL(os.path.join(directory, library)))
         self._reload_steamworks_interfaces()
 
 
@@ -228,7 +245,7 @@ class STEAMWORKS(object):
         :param app_id: int
         :return: None
         """
-        return self._cdll.RestartAppIfNecessary()
+        return self._cdll.RestartAppIfNecessary(app_id)
 
     def unload(self) -> None:
         """Shuts down the Steamworks API, releases pointers and frees memory.

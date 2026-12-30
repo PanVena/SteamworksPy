@@ -23,7 +23,7 @@ class SteamUserStats(object):
         :param name: str
         :return: bool
         """
-        return self.steam.GetAchievement(name.encode('utf-8'))
+        return bool(self.steam.GetSteamID()) and self.steam.GetAchievement(name.encode('utf-8'))
 
 
     def GetNumAchievements(self) -> int:

@@ -22,7 +22,8 @@ STEAMWORKS_METHODS = {
         'restype': None
     },
     'RestartAppIfNecessary': {
-        'restype': bool
+        'restype': c_bool,
+        'argtypes': [c_uint32]
     },
     'IsSteamRunning': {
         'restype': c_bool
@@ -104,7 +105,8 @@ STEAMWORKS_METHODS = {
         'argtypes': [c_uint64]
     },
     'SetGameInfo': {
-        'restype': None
+        'restype': None,
+        'argtypes': [c_char_p, c_char_p]
     },
     'ClearGameInfo': {
         'restype': None
@@ -269,7 +271,7 @@ STEAMWORKS_METHODS = {
         'argtypes': [c_char_p]
     },
     'GetAchievement': {
-        'restype': bool,
+        'restype': c_bool,
         'argtypes': [c_char_p]
     },
     'GetNumAchievements': {
@@ -292,29 +294,29 @@ STEAMWORKS_METHODS = {
         'argtypes': [c_char_p]
     },
     'ResetAllStats': {
-        'restype': bool,
+        'restype': c_bool,
         'argtypes': [c_bool]
     },
     'RequestCurrentStats': {
-        'restype': bool
+        'restype': c_bool
     },
     'SetAchievement': {
-        'restype': bool,
+        'restype': c_bool,
         'argtypes': [c_char_p]
     },
     'SetStatInt': {
-        'restype': bool,
+        'restype': c_bool,
         'argtypes': [c_char_p, c_int]
     },
     'SetStatFloat': {
-        'restype': bool,
+        'restype': c_bool,
         'argtypes': [c_char_p, c_float]
     },
     'StoreStats': {
-        'restype': bool
+        'restype': c_bool
     },
     'ClearAchievement': {
-        'restype': bool,
+        'restype': c_bool,
         'argtypes': [c_char_p]
     },
     'Leaderboard_FindLeaderboard': {
